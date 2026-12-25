@@ -1,10 +1,58 @@
-﻿<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="ru">
 <head>
-    <meta charset="utf-8" />
-    <title></title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8">
+<meta name="theme-color" content="#091629">
+<base href="/roulette/">
+<title>Рулетка</title>
+<link rel="stylesheet" href="roulette.css">
 </head>
 <body>
+<div id="r-top">
+  <a href="index.html" class="r-back">🏠</a>
+  <div class="r-title">🎰 Рулетка</div>
+  <div class="r-balance">💰 <span id="rBalance">1000</span></div>
+</div>
 
+<div id="r-wheel-wrap">
+  <canvas id="rWheel" width="600" height="600"></canvas>
+  <div id="r-pointer"></div>
+</div>
+
+<div id="r-result"></div>
+
+<div id="r-bets">
+  <div class="r-bet-row">
+    <button class="r-chip" data-bet="red">🔴 Красное ×2</button>
+    <button class="r-chip" data-bet="black">⚫ Чёрное ×2</button>
+  </div>
+  <div class="r-bet-row">
+    <button class="r-chip" data-bet="even">Чёт ×2</button>
+    <button class="r-chip" data-bet="odd">Нечет ×2</button>
+  </div>
+  <div class="r-bet-row">
+    <button class="r-chip" data-bet="low">1–18 ×2</button>
+    <button class="r-chip" data-bet="high">19–36 ×2</button>
+  </div>
+  <div class="r-bet-row">
+    <input type="number" id="rNumberInput" min="0" max="36" placeholder="Число 0–36">
+    <button class="r-chip" id="rBetNumber">Ставка на число ×36</button>
+  </div>
+</div>
+
+<div id="r-controls">
+  <div class="r-stake">
+    <span>Ставка:</span>
+    <button class="r-stake-btn" data-stake="10">10</button>
+    <button class="r-stake-btn" data-stake="50">50</button>
+    <button class="r-stake-btn" data-stake="100">100</button>
+  </div>
+  <button id="rSpin">КРУТИТЬ</button>
+</div>
+
+<div id="r-history"></div>
+
+<script src="roulette.js"></script>
 </body>
 </html>

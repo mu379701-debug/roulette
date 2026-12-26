@@ -10,8 +10,9 @@
     { v: 100000, cls: "purple", label: "100k" },
     { v: 250000, cls: "gold", label: "250k" }
   ];
-  const LS_KEY = "ROULETTE_DATA_V2";
-  const BONUS_KEY = "ROULETTE_BONUS_DATE";
+  const LS_KEY = "ROULETTE_DATA_V3";
+  const BONUS_KEY = "ROULETTE_BONUS_DATE_V3";
+  const OLD_KEYS = ["ROULETTE_DATA","ROULETTE_DATA_V2"];
 
   let data = load();
   let spinning = false;
@@ -25,6 +26,7 @@
   let ballAngle = 0;
 
   function load() {
+    OLD_KEYS.forEach(k => { try { localStorage.removeItem(k); } catch(e) {} });
     try {
       const raw = localStorage.getItem(LS_KEY);
       if (raw) {
@@ -52,9 +54,12 @@
     const R = Math.min(W,H)/2 - 10;
     ctx.clearRect(0,0,W,H);
 
+    const grad = ctx.createRadialGradient(cx, cy, R*0.2, cx, cy, R);
+    grad.addColorStop(0, "#2a4a75");
+    grad.addColorStop(1, "#0d1a2e");
     ctx.beginPath();
     ctx.arc(cx, cy, R, 0, Math.PI*2);
-    ctx.fillStyle = "#1a2b45"; ctx.fill();
+    ctx.fillStyle = grad; ctx.fill();
     ctx.lineWidth = 6; ctx.strokeStyle = "#4779ad"; ctx.stroke();
 
     const sectors = WHEEL_ORDER.length;
@@ -80,26 +85,26 @@
       ctx.translate(tx, ty);
       ctx.rotate(mid + Math.PI/2);
       ctx.fillStyle = "#fff";
-      ctx.font = "bold 14px system-ui, sans-serif";
+      ctx.font = "bold 15px system-ui, sans-serif";
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = 4;
       ctx.fillText(String(num), 0, 0);
+      ctx.shadowBlur = 0;
       ctx.restore();
     }
 
     ctx.beginPath();
-    ctx.arc(cx, cy, 28, 0, Math.PI*2);
+    ctx.arc(cx, cy, 26, 0, Math.PI*2);
     ctx.fillStyle = "#0d1a2e"; ctx.fill();
     ctx.lineWidth = 3; ctx.strokeStyle = "#ffd27a"; ctx.stroke();
 
-    // шарик
     const ballR = R - 18;
     const bx = cx + Math.cos(ballAngle) * ballR;
     const by = cy + Math.sin(ballAngle) * ballR;
     ctx.beginPath();
     ctx.arc(bx, by, 7, 0, Math.PI*2);
     ctx.fillStyle = "#fff";
-    ctx.shadowColor = "rgba(255,255,255,.8)";
-    ctx.shadowBlur = 12;
+    ctx.shadowColor = "rgba(255,255,255,.8)"; ctx.shadowBlur = 12;
     ctx.fill();
     ctx.shadowBlur = 0;
   }

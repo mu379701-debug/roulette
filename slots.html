@@ -1,1 +1,35 @@
-
+<!doctype html>
+<html lang="ru">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8">
+<meta name="theme-color" content="#091629">
+<link rel="icon" href="data:,">
+<base href="/roulette/">
+<title>Слоты</title>
+<link rel="stylesheet" href="slots.css">
+</head>
+<body>
+<div id="s-top">
+  <a href="index.html" class="s-back">←</a>
+  <div class="s-title">🎰 Слоты</div>
+  <div class="s-balance">💰 <span id="sBalance">0</span></div>
+</div>
+<div id="s-machine">
+  <div class="s-reels">
+    <div class="s-reel" id="sReel0"></div>
+    <div class="s-reel" id="sReel1"></div>
+    <div class="s-reel" id="sReel2"></div>
+  </div>
+  <div id="s-payline"></div>
+</div>
+<div id="s-result"></div>
+<div id="s-chips"></div>
+<div id="s-bet">Ставка: <b id="sBetTotal">0</b></div>
+<div id="s-controls">
+  <button id="sSpin">КРУТИТЬ</button>
+</div>
+<script src="shared.js"></script>
+<script src="slots.js"></script>
+</body>
+</html>

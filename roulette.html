@@ -15,17 +15,21 @@
   <div class="r-title">🎰 Рулетка</div>
   <div class="r-balance" id="rBalanceBox">💰 <span id="rBalance">0</span></div>
 </div>
+
 <div id="r-stage">
   <div id="r-wheel-wrap">
     <canvas id="rWheel" width="600" height="600"></canvas>
     <div id="r-pointer"></div>
   </div>
+
   <div id="r-result"></div>
+
   <div id="r-stats">
     <div class="r-stat"><span class="r-stat-label">Выиграно</span><span class="r-stat-val" id="rStatWin">0</span></div>
     <div class="r-stat"><span class="r-stat-label">Проиграно</span><span class="r-stat-val" id="rStatLose">0</span></div>
     <div class="r-stat"><span class="r-stat-label">Вращений</span><span class="r-stat-val" id="rStatSpins">0</span></div>
   </div>
+
   <div id="r-table">
     <div class="r-zero" data-cell="number" data-num="0">0</div>
     <div class="r-numbers" id="rNumbers"></div>
@@ -46,15 +50,22 @@
     </div>
   </div>
 </div>
+
 <div id="r-chips"></div>
+
 <div id="r-total">Ставка: <span id="rTotal">0</span></div>
+
 <div id="r-controls">
   <button id="rClear">Очистить</button>
   <button id="rRepeat">Повторить</button>
+  <button id="rAllIn">Всё</button>
   <button id="rSpin">КРУТИТЬ</button>
 </div>
+
 <div id="r-history"></div>
+
 <div id="r-bonus" style="display:none"></div>
+
 <div id="adminModal" class="r-modal">
   <div class="r-modal-card">
     <h3>⚙️ Админ-панель</h3>
@@ -69,6 +80,7 @@
     <div id="adminStatus" class="r-admin-status"></div>
   </div>
 </div>
+
 <script src="shared.js"></script>
 <script src="roulette.js"></script>
 </body>

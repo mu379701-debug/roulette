@@ -1,1 +1,29 @@
-
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#091629;color:#f5f8ff;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;min-height:100vh}
+body{background:radial-gradient(circle at 50% 0%,#1a3555 0%,#091629 70%);background-attachment:fixed;padding:0 12px 30px}
+#d-top{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 0 12px}
+.d-back{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;text-decoration:none}
+.d-title{font-size:18px;font-weight:850;flex:1}
+.d-balance{font-size:14px;font-weight:800;background:rgba(255,210,122,.12);border:1px solid rgba(255,210,122,.3);color:#ffd27a;padding:6px 12px;border-radius:12px}
+#d-dice{display:flex;gap:20px;justify-content:center;margin:20px 0}
+.d-die{width:90px;height:90px;border-radius:16px;background:#fff;color:#1a1a1a;display:flex;align-items:center;justify-content:center;font-size:60px;box-shadow:0 8px 24px rgba(0,0,0,.5);transition:transform .2s}
+.d-die.rolling{animation:dRoll .3s linear infinite}
+@keyframes dRoll{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.1)}100%{transform:rotate(360deg) scale(1)}}
+#d-sum{text-align:center;font-size:14px;color:#aabbd0;margin-bottom:8px}
+#d-sum b{color:#ffd27a;font-size:18px}
+#d-result{text-align:center;font-size:16px;font-weight:850;min-height:24px;margin-bottom:10px}
+#d-result.win{color:#55e0b0}
+#d-result.lose{color:#ff8080}
+#d-bets{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.d-bet-row{display:flex;gap:6px}
+.d-bet{flex:1;padding:12px 6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;color:#f5f8ff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.d-bet.selected{background:#2868a8;border-color:#4779ad}
+.d-bet:active{transform:scale(.97)}
+#d-chips{display:flex;gap:6px;justify-content:center;margin-bottom:8px;flex-wrap:wrap}
+.d-chip-btn{width:50px;height:50px;border-radius:50%;border:3px solid rgba(255,255,255,.25);background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.28), rgba(40,104,168,.65));color:#fff;font-size:11px;font-weight:850;cursor:pointer;font-family:inherit}
+.d-chip-btn.selected{border-color:#ffd27a;box-shadow:0 0 0 3px rgba(255,210,122,.35);transform:scale(1.08)}
+#d-bet-total{text-align:center;font-size:13px;color:#aabbd0;margin-bottom:10px}
+#d-bet-total b{color:#ffd27a}
+#dRoll{width:100%;padding:16px;background:linear-gradient(135deg,#2868a8,#39c99b);border:none;border-radius:16px;color:#fff;font-size:18px;font-weight:850;cursor:pointer;font-family:inherit;letter-spacing:1px;box-shadow:0 6px 24px rgba(40,104,168,.4)}
+#dRoll:active{transform:scale(.97)}
+#dRoll:disabled{opacity:.5}

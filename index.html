@@ -13,7 +13,7 @@
 <div id="r-top">
   <a href="index.html" class="r-back">🏠</a>
   <div class="r-title">🎰 Рулетка</div>
-  <div class="r-balance" id="rBalanceBox">💰 <span id="rBalance">1000</span></div>
+  <div class="r-balance" id="rBalanceBox">💰 <span id="rBalance">100000</span></div>
 </div>
 
 <div id="r-wheel-wrap">
@@ -22,6 +22,12 @@
 </div>
 
 <div id="r-result"></div>
+
+<div id="r-stats">
+  <div class="r-stat"><span class="r-stat-label">Выиграно</span><span class="r-stat-val" id="rStatWin">0</span></div>
+  <div class="r-stat"><span class="r-stat-label">Проиграно</span><span class="r-stat-val" id="rStatLose">0</span></div>
+  <div class="r-stat"><span class="r-stat-label">Вращений</span><span class="r-stat-val" id="rStatSpins">0</span></div>
+</div>
 
 <div id="r-chips"></div>
 
@@ -45,24 +51,28 @@
   </div>
 </div>
 
-<div id="r-total">Ставка: <span id="rTotal">0</span> · Выплата ×2 / ×36</div>
+<div id="r-total">Ставка: <span id="rTotal">0</span></div>
 
 <div id="r-controls">
   <button id="rClear">Очистить</button>
+  <button id="rRepeat">Повторить</button>
   <button id="rSpin">КРУТИТЬ</button>
 </div>
 
 <div id="r-history"></div>
 
+<div id="r-bonus" style="display:none"></div>
+
 <div id="adminModal" class="r-modal">
   <div class="r-modal-card">
     <h3>⚙️ Админ-панель</h3>
-    <p class="r-modal-sub">Выбери число, которое выпадет при следующем вращении</p>
-    <input type="number" id="adminNumber" min="0" max="36" placeholder="0–36">
+    <p class="r-modal-sub">Очередь чисел (через запятую) — выпадут по порядку</p>
+    <input type="text" id="adminQueue" placeholder="например: 7, 12, 0, 25">
     <div class="r-modal-btns">
       <button id="adminRandom" class="r-btn-ghost">Случайно</button>
       <button id="adminSet" class="r-btn-primary">Задать</button>
     </div>
+    <button id="adminAddBalance" class="r-btn-ghost" style="margin-top:8px;width:100%">+500000 фишек</button>
     <button id="adminClose" class="r-btn-ghost" style="margin-top:8px;width:100%">Закрыть</button>
     <div id="adminStatus" class="r-admin-status"></div>
   </div>

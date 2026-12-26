@@ -1,1 +1,42 @@
-
+<!doctype html>
+<html lang="ru">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8">
+<meta name="theme-color" content="#091629">
+<link rel="icon" href="data:,">
+<base href="/roulette/">
+<title>Кости</title>
+<link rel="stylesheet" href="dice.css">
+</head>
+<body>
+<div id="d-top">
+  <a href="index.html" class="d-back">←</a>
+  <div class="d-title">🎲 Кости</div>
+  <div class="d-balance">💰 <span id="dBalance">0</span></div>
+</div>
+<div id="d-dice">
+  <div class="d-die" id="dDie1">⚀</div>
+  <div class="d-die" id="dDie2">⚀</div>
+</div>
+<div id="d-sum">Сумма: <b id="dSum">—</b></div>
+<div id="d-result"></div>
+<div id="d-bets">
+  <div class="d-bet-row">
+    <button class="d-bet" data-bet="low">Меньше 7 (×2)</button>
+    <button class="d-bet" data-bet="high">Больше 7 (×2)</button>
+  </div>
+  <div class="d-bet-row">
+    <button class="d-bet" data-bet="seven">Ровно 7 (×5)</button>
+    <button class="d-bet" data-bet="double">Дубль (×8)</button>
+  </div>
+</div>
+<div id="d-chips"></div>
+<div id="d-bet-total">Ставка: <b id="dBetTotal">0</b></div>
+<div id="d-controls">
+  <button id="dRoll">БРОСИТЬ</button>
+</div>
+<script src="shared.js"></script>
+<script src="dice.js"></script>
+</body>
+</html>

@@ -1,1 +1,75 @@
-
+<!doctype html>
+<html lang="ru">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8">
+<meta name="theme-color" content="#091629">
+<link rel="icon" href="data:,">
+<base href="/roulette/">
+<title>Рулетка</title>
+<link rel="stylesheet" href="roulette.css">
+</head>
+<body>
+<div id="r-top">
+  <a href="index.html" class="r-back">←</a>
+  <div class="r-title">🎰 Рулетка</div>
+  <div class="r-balance" id="rBalanceBox">💰 <span id="rBalance">0</span></div>
+</div>
+<div id="r-stage">
+  <div id="r-wheel-wrap">
+    <canvas id="rWheel" width="600" height="600"></canvas>
+    <div id="r-pointer"></div>
+  </div>
+  <div id="r-result"></div>
+  <div id="r-stats">
+    <div class="r-stat"><span class="r-stat-label">Выиграно</span><span class="r-stat-val" id="rStatWin">0</span></div>
+    <div class="r-stat"><span class="r-stat-label">Проиграно</span><span class="r-stat-val" id="rStatLose">0</span></div>
+    <div class="r-stat"><span class="r-stat-label">Вращений</span><span class="r-stat-val" id="rStatSpins">0</span></div>
+  </div>
+  <div id="r-table">
+    <div class="r-zero" data-cell="number" data-num="0">0</div>
+    <div class="r-numbers" id="rNumbers"></div>
+    <div class="r-outside">
+      <div class="r-out-row">
+        <div class="r-out" data-bet="1st12">1st 12</div>
+        <div class="r-out" data-bet="2st12">2st 12</div>
+        <div class="r-out" data-bet="3st12">3st 12</div>
+      </div>
+      <div class="r-out-row">
+        <div class="r-out" data-bet="low">1–18</div>
+        <div class="r-out" data-bet="even">Чёт</div>
+        <div class="r-out r-red" data-bet="red">🔴</div>
+        <div class="r-out r-black" data-bet="black">⚫</div>
+        <div class="r-out" data-bet="odd">Нечет</div>
+        <div class="r-out" data-bet="high">19–36</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="r-chips"></div>
+<div id="r-total">Ставка: <span id="rTotal">0</span></div>
+<div id="r-controls">
+  <button id="rClear">Очистить</button>
+  <button id="rRepeat">Повторить</button>
+  <button id="rSpin">КРУТИТЬ</button>
+</div>
+<div id="r-history"></div>
+<div id="r-bonus" style="display:none"></div>
+<div id="adminModal" class="r-modal">
+  <div class="r-modal-card">
+    <h3>⚙️ Админ-панель</h3>
+    <p class="r-modal-sub">Очередь чисел (через запятую)</p>
+    <input type="text" id="adminQueue" placeholder="7, 12, 0, 25">
+    <div class="r-modal-btns">
+      <button id="adminRandom" class="r-btn-ghost">Случайно</button>
+      <button id="adminSet" class="r-btn-primary">Задать</button>
+    </div>
+    <button id="adminAddBalance" class="r-btn-ghost" style="margin-top:8px;width:100%">+500000</button>
+    <button id="adminClose" class="r-btn-ghost" style="margin-top:8px;width:100%">Закрыть</button>
+    <div id="adminStatus" class="r-admin-status"></div>
+  </div>
+</div>
+<script src="shared.js"></script>
+<script src="roulette.js"></script>
+</body>
+</html>

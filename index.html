@@ -6,80 +6,57 @@
 <meta name="theme-color" content="#091629">
 <link rel="icon" href="data:,">
 <base href="/roulette/">
-<title>Рулетка</title>
-<link rel="stylesheet" href="roulette.css">
+<title>Казино</title>
+<link rel="stylesheet" href="hub.css">
 </head>
 <body>
-<div id="r-top">
-  <a href="index.html" class="r-back">🏠</a>
-  <div class="r-title">🎰 Рулетка</div>
-  <div class="r-balance" id="rBalanceBox">💰 <span id="rBalance">100000</span></div>
+<div id="h-top">
+  <div class="h-title">🎲 Казино</div>
+  <div class="h-balance">💰 <span id="hBalance">0</span></div>
 </div>
 
-<div id="r-stage">
-  <div id="r-wheel-wrap">
-    <canvas id="rWheel" width="600" height="600"></canvas>
-    <div id="r-pointer"></div>
-  </div>
-
-  <div id="r-result"></div>
-
-  <div id="r-stats">
-    <div class="r-stat"><span class="r-stat-label">Выиграно</span><span class="r-stat-val" id="rStatWin">0</span></div>
-    <div class="r-stat"><span class="r-stat-label">Проиграно</span><span class="r-stat-val" id="rStatLose">0</span></div>
-    <div class="r-stat"><span class="r-stat-label">Вращений</span><span class="r-stat-val" id="rStatSpins">0</span></div>
-  </div>
-
-  <div id="r-table">
-    <div class="r-zero" data-cell="number" data-num="0">0</div>
-    <div class="r-numbers" id="rNumbers"></div>
-    <div class="r-outside">
-      <div class="r-out-row">
-        <div class="r-out" data-bet="1st12">1st 12</div>
-        <div class="r-out" data-bet="2st12">2st 12</div>
-        <div class="r-out" data-bet="3st12">3st 12</div>
-      </div>
-      <div class="r-out-row">
-        <div class="r-out" data-bet="low">1–18</div>
-        <div class="r-out" data-bet="even">Чёт</div>
-        <div class="r-out r-red" data-bet="red">🔴</div>
-        <div class="r-out r-black" data-bet="black">⚫</div>
-        <div class="r-out" data-bet="odd">Нечет</div>
-        <div class="r-out" data-bet="high">19–36</div>
-      </div>
-    </div>
-  </div>
+<div id="h-games">
+  <a class="h-card h-card-roulette" href="roulette.html">
+    <div class="h-card-icon">🎰</div>
+    <div class="h-card-name">Рулетка</div>
+    <div class="h-card-desc">Классическая европейская</div>
+  </a>
+  <a class="h-card h-card-blackjack" href="blackjack.html">
+    <div class="h-card-icon">🃏</div>
+    <div class="h-card-name">Блэкджек</div>
+    <div class="h-card-desc">21 и больше</div>
+  </a>
+  <a class="h-card h-card-slots" href="slots.html">
+    <div class="h-card-icon">🎰</div>
+    <div class="h-card-name">Слоты</div>
+    <div class="h-card-desc">Три барабана</div>
+  </a>
+  <a class="h-card h-card-dice" href="dice.html">
+    <div class="h-card-icon">🎲</div>
+    <div class="h-card-name">Кости</div>
+    <div class="h-card-desc">Больше или меньше</div>
+  </a>
 </div>
 
-<div id="r-chips"></div>
-
-<div id="r-total">Ставка: <span id="rTotal">0</span></div>
-
-<div id="r-controls">
-  <button id="rClear">Очистить</button>
-  <button id="rRepeat">Повторить</button>
-  <button id="rSpin">КРУТИТЬ</button>
+<div id="h-stats">
+  <h3>📊 Статистика</h3>
+  <div class="h-stat-row"><span>Вращений</span><b id="hSpins">0</b></div>
+  <div class="h-stat-row"><span>Побед</span><b id="hWins">0</b></div>
+  <div class="h-stat-row"><span>Проигрышей</span><b id="hLoses">0</b></div>
+  <div class="h-stat-row"><span>Всего выиграно</span><b id="hTotalWin">0</b></div>
+  <div class="h-stat-row"><span>Лучший выигрыш</span><b id="hBestWin">0</b></div>
 </div>
 
-<div id="r-history"></div>
-
-<div id="r-bonus" style="display:none"></div>
-
-<div id="adminModal" class="r-modal">
-  <div class="r-modal-card">
-    <h3>⚙️ Админ-панель</h3>
-    <p class="r-modal-sub">Очередь чисел (через запятую) — выпадут по порядку</p>
-    <input type="text" id="adminQueue" placeholder="например: 7, 12, 0, 25">
-    <div class="r-modal-btns">
-      <button id="adminRandom" class="r-btn-ghost">Случайно</button>
-      <button id="adminSet" class="r-btn-primary">Задать</button>
-    </div>
-    <button id="adminAddBalance" class="r-btn-ghost" style="margin-top:8px;width:100%">+500000 фишек</button>
-    <button id="adminClose" class="r-btn-ghost" style="margin-top:8px;width:100%">Закрыть</button>
-    <div id="adminStatus" class="r-admin-status"></div>
-  </div>
+<div id="h-achievements">
+  <h3>🏆 Достижения</h3>
+  <div id="hAchList"></div>
 </div>
 
-<script src="roulette.js"></script>
+<div id="h-footer">
+  <button id="hReset">Сбросить прогресс</button>
+</div>
+
+<script src="shared.js"></script>
+<script src="hub.js"></script>
 </body>
 </html>

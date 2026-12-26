@@ -17,8 +17,8 @@
   let rotation = 0;
   let history = data.history || [];
   let currentChip = 10;
-  let bets = []; // {type, num, amount}
-  let forcedNumber = null; // админ-число
+  let bets = [];
+  let forcedNumber = null;
 
   function load() {
     try {
@@ -36,6 +36,7 @@
 
   function drawWheel() {
     const canvas = $("rWheel");
+    if (!canvas) return;
     const ctx = canvas.getContext("2d");
     const W = canvas.width, H = canvas.height;
     const cx = W/2, cy = H/2;
@@ -82,7 +83,7 @@
     ctx.lineWidth = 3; ctx.strokeStyle = "#ffd27a"; ctx.stroke();
   }
 
-  function updateBalance() { $("rBalance").textContent = data.balance; }
+  function updateBalance() { const el = $("rBalance"); if (el) el.textContent = data.balance; }
   function renderHistory() {
     const box = $("rHistory"); if (!box) return;
     box.innerHTML = "";
@@ -95,7 +96,8 @@
   }
 
   function buildChips() {
-    const box = $("r-chips"); box.innerHTML = "";
+    const box = $("r-chips"); if (!box) return;
+    box.innerHTML = "";
     CHIP_VALUES.forEach(c => {
       const btn = document.createElement("button");
       btn.className = "r-chip-btn " + c.cls + (c.v === currentChip ? " selected" : "");
@@ -110,8 +112,8 @@
   }
 
   function buildNumbers() {
-    const box = $("rNumbers"); box.innerHTML = "";
-    // 3 ряда по 12: верхний 3..36, средний 2..35, нижний 1..34
+    const box = $("rNumbers"); if (!box) return;
+    box.innerHTML = "";
     const rows = [
       [3,6,9,12,15,18,21,24,27,30,33,36],
       [2,5,8,11,14,17,20,23,26,29,32,35],
@@ -134,7 +136,8 @@
     document.querySelectorAll(".r-out").forEach(el => {
       el.onclick = () => placeBet(el.dataset.bet, null);
     });
-    document.querySelector(".r-zero").onclick = () => placeBet("number", 0);
+    const zero = document.querySelector(".r-zero");
+    if (zero) zero.onclick = () => placeBet("number", 0);
   }
 
   function placeBet(type, num) {
@@ -151,8 +154,8 @@
   }
 
   function updateTotal() {
-    const total = bets.reduce((s,b) => s + b.amount, 0);
-    $("rTotal").textContent = total;
+    const el = $("rTotal"); if (!el) return;
+    el.textContent = bets.reduce((s,b) => s + b.amount, 0);
   }
 
   function renderBetsOnTable() {
@@ -185,9 +188,10 @@
   function spin() {
     if (spinning) return;
     if (bets.length === 0) { flashResult("Сделай ставку на столе", "lose"); return; }
+    const spinBtn = $("rSpin"); if (spinBtn) spinBtn.disabled = true;
     spinning = true;
-    $("rSpin").disabled = true;
-    $("rResult").textContent = ""; $("rResult").className = "";
+    const resEl = $("rResult");
+    if (resEl) { resEl.textContent = ""; resEl.className = ""; }
 
     const result = (forcedNumber !== null) ? forcedNumber : Math.floor(Math.random() * 37);
     forcedNumber = null;
@@ -219,7 +223,7 @@
 
   function finishSpin(result) {
     spinning = false;
-    $("rSpin").disabled = false;
+    const spinBtn = $("rSpin"); if (spinBtn) spinBtn.disabled = false;
     history.push(result);
     if (history.length > 50) history = history.slice(-50);
     data.history = history;
@@ -257,7 +261,7 @@
   }
 
   function flashResult(text, cls) {
-    const el = $("rResult");
+    const el = $("rResult"); if (!el) return;
     el.textContent = text; el.className = cls;
   }
 
@@ -277,33 +281,35 @@
     } catch(e) {}
   }
 
-  // === Админ-панель ===
   function openAdmin() {
-    $("adminModal").classList.add("open");
-    $("adminStatus").textContent = forcedNumber !== null ? "Задано: " + forcedNumber : "";
-    $("adminNumber").value = forcedNumber !== null ? forcedNumber : "";
+    const m = $("adminModal"); if (!m) return;
+    m.classList.add("open");
+    const st = $("adminStatus"); if (st) st.textContent = forcedNumber !== null ? "Задано: " + forcedNumber : "";
+    const inp = $("adminNumber"); if (inp) inp.value = forcedNumber !== null ? forcedNumber : "";
   }
-  function closeAdmin() { $("adminModal").classList.remove("open"); }
+  function closeAdmin() { const m = $("adminModal"); if (m) m.classList.remove("open"); }
   function adminSet() {
-    const v = parseInt($("adminNumber").value, 10);
-    if (isNaN(v) || v < 0 || v > 36) { $("adminStatus").textContent = "Введи число 0–36"; return; }
+    const inp = $("adminNumber"); const st = $("adminStatus");
+    if (!inp) return;
+    const v = parseInt(inp.value, 10);
+    if (isNaN(v) || v < 0 || v > 36) { if (st) st.textContent = "Введи число 0–36"; return; }
     forcedNumber = v;
-    $("adminStatus").textContent = "Следующее выпадет: " + v;
+    if (st) st.textContent = "Следующее выпадет: " + v;
   }
   function adminRandom() {
     forcedNumber = null;
-    $("adminStatus").textContent = "Случайно (без подкрутки)";
-    $("adminNumber").value = "";
+    const st = $("adminStatus"); if (st) st.textContent = "Случайно (без подкрутки)";
+    const inp = $("adminNumber"); if (inp) inp.value = "";
   }
 
   function bind() {
-    $("rSpin").onclick = spin;
-    $("rClear").onclick = clearBets;
-    $("rBalanceBox").onclick = () => { openAdmin(); };
-    $("adminSet").onclick = adminSet;
-    $("adminRandom").onclick = adminRandom;
-    $("adminClose").onclick = closeAdmin;
-    $("adminModal").onclick = (e) => { if (e.target === $("adminModal")) closeAdmin(); };
+    const spinBtn = $("rSpin"); if (spinBtn) spinBtn.onclick = spin;
+    const clearBtn = $("rClear"); if (clearBtn) clearBtn.onclick = clearBets;
+    const balBox = $("rBalanceBox"); if (balBox) balBox.onclick = openAdmin;
+    const aSet = $("adminSet"); if (aSet) aSet.onclick = adminSet;
+    const aRand = $("adminRandom"); if (aRand) aRand.onclick = adminRandom;
+    const aClose = $("adminClose"); if (aClose) aClose.onclick = closeAdmin;
+    const aModal = $("adminModal"); if (aModal) aModal.onclick = (e) => { if (e.target === aModal) closeAdmin(); };
   }
 
   function init() {

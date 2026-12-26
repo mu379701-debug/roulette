@@ -16,40 +16,42 @@
   <div class="r-balance" id="rBalanceBox">💰 <span id="rBalance">100000</span></div>
 </div>
 
-<div id="r-wheel-wrap">
-  <canvas id="rWheel" width="600" height="600"></canvas>
-  <div id="r-pointer"></div>
-</div>
+<div id="r-stage">
+  <div id="r-wheel-wrap">
+    <canvas id="rWheel" width="600" height="600"></canvas>
+    <div id="r-pointer"></div>
+  </div>
 
-<div id="r-result"></div>
+  <div id="r-result"></div>
 
-<div id="r-stats">
-  <div class="r-stat"><span class="r-stat-label">Выиграно</span><span class="r-stat-val" id="rStatWin">0</span></div>
-  <div class="r-stat"><span class="r-stat-label">Проиграно</span><span class="r-stat-val" id="rStatLose">0</span></div>
-  <div class="r-stat"><span class="r-stat-label">Вращений</span><span class="r-stat-val" id="rStatSpins">0</span></div>
-</div>
+  <div id="r-stats">
+    <div class="r-stat"><span class="r-stat-label">Выиграно</span><span class="r-stat-val" id="rStatWin">0</span></div>
+    <div class="r-stat"><span class="r-stat-label">Проиграно</span><span class="r-stat-val" id="rStatLose">0</span></div>
+    <div class="r-stat"><span class="r-stat-label">Вращений</span><span class="r-stat-val" id="rStatSpins">0</span></div>
+  </div>
 
-<div id="r-chips"></div>
-
-<div id="r-table">
-  <div class="r-zero" data-cell="number" data-num="0">0</div>
-  <div class="r-numbers" id="rNumbers"></div>
-  <div class="r-outside">
-    <div class="r-out-row">
-      <div class="r-out" data-bet="1st12">1st 12</div>
-      <div class="r-out" data-bet="2st12">2st 12</div>
-      <div class="r-out" data-bet="3st12">3st 12</div>
-    </div>
-    <div class="r-out-row">
-      <div class="r-out" data-bet="low">1–18</div>
-      <div class="r-out" data-bet="even">Чёт</div>
-      <div class="r-out r-red" data-bet="red">🔴</div>
-      <div class="r-out r-black" data-bet="black">⚫</div>
-      <div class="r-out" data-bet="odd">Нечет</div>
-      <div class="r-out" data-bet="high">19–36</div>
+  <div id="r-table">
+    <div class="r-zero" data-cell="number" data-num="0">0</div>
+    <div class="r-numbers" id="rNumbers"></div>
+    <div class="r-outside">
+      <div class="r-out-row">
+        <div class="r-out" data-bet="1st12">1st 12</div>
+        <div class="r-out" data-bet="2st12">2st 12</div>
+        <div class="r-out" data-bet="3st12">3st 12</div>
+      </div>
+      <div class="r-out-row">
+        <div class="r-out" data-bet="low">1–18</div>
+        <div class="r-out" data-bet="even">Чёт</div>
+        <div class="r-out r-red" data-bet="red">🔴</div>
+        <div class="r-out r-black" data-bet="black">⚫</div>
+        <div class="r-out" data-bet="odd">Нечет</div>
+        <div class="r-out" data-bet="high">19–36</div>
+      </div>
     </div>
   </div>
 </div>
+
+<div id="r-chips"></div>
 
 <div id="r-total">Ставка: <span id="rTotal">0</span></div>
 

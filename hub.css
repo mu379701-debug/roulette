@@ -1,1 +1,31 @@
-
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#091629;color:#f5f8ff;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;min-height:100vh}
+body{background:radial-gradient(circle at 50% 0%,#1a3555 0%,#091629 60%,#060d18 100%);background-attachment:fixed;padding:0 12px 30px}
+#h-top{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 14px) 0 14px}
+.h-title{font-size:22px;font-weight:850}
+.h-balance{font-size:15px;font-weight:850;background:rgba(255,210,122,.12);border:1px solid rgba(255,210,122,.3);color:#ffd27a;padding:8px 14px;border-radius:14px}
+#h-games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.h-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:18px 10px;border-radius:18px;text-decoration:none;color:#fff;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);transition:all .2s;min-height:130px}
+.h-card:active{transform:scale(.96)}
+.h-card-icon{font-size:36px}
+.h-card-name{font-size:15px;font-weight:850}
+.h-card-desc{font-size:11px;color:#aabbd0;text-align:center}
+.h-card-roulette{background:linear-gradient(135deg,rgba(192,57,43,.35),rgba(40,104,168,.35))}
+.h-card-blackjack{background:linear-gradient(135deg,rgba(26,155,111,.35),rgba(40,104,168,.35))}
+.h-card-slots{background:linear-gradient(135deg,rgba(155,107,219,.35),rgba(212,162,74,.35))}
+.h-card-dice{background:linear-gradient(135deg,rgba(40,104,168,.35),rgba(26,155,111,.35))}
+#h-stats,#h-achievements{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:14px;margin-bottom:12px}
+#h-stats h3,#h-achievements h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:1px;color:#8fc5ff;font-weight:800}
+.h-stat-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px}
+.h-stat-row:last-child{border-bottom:none}
+.h-stat-row b{color:#ffd27a;font-weight:850}
+.ach{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.ach:last-child{border-bottom:none}
+.ach-icon{font-size:22px;width:32px;text-align:center}
+.ach-info{flex:1}
+.ach-name{font-size:13px;font-weight:700;color:#fff}
+.ach-desc{font-size:11px;color:#aabbd0}
+.ach.locked{opacity:.35}
+#h-footer{text-align:center;margin-top:10px}
+#hReset{padding:12px 20px;background:rgba(200,60,60,.15);border:1px solid rgba(200,60,60,.4);border-radius:12px;color:#ff8080;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+#hReset:active{transform:scale(.97)}

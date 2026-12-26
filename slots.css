@@ -1,1 +1,24 @@
-
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#091629;color:#f5f8ff;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;min-height:100vh}
+body{background:radial-gradient(circle at 50% 0%,#2a1a4a 0%,#091629 70%);background-attachment:fixed;padding:0 12px 30px}
+#s-top{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 0 12px}
+.s-back{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;text-decoration:none}
+.s-title{font-size:18px;font-weight:850;flex:1}
+.s-balance{font-size:14px;font-weight:800;background:rgba(255,210,122,.12);border:1px solid rgba(255,210,122,.3);color:#ffd27a;padding:6px 12px;border-radius:12px}
+#s-machine{background:linear-gradient(180deg,#1a2a4a,#0d1a2e);border:2px solid #ffd27a;border-radius:20px;padding:14px;margin-bottom:10px;box-shadow:0 0 30px rgba(255,210,122,.2)}
+.s-reels{display:flex;gap:8px;justify-content:center}
+.s-reel{width:80px;height:100px;background:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:44px;box-shadow:inset 0 -6px 12px rgba(0,0,0,.2), 0 4px 12px rgba(0,0,0,.4)}
+.s-reel.spinning{animation:sSpin .12s linear infinite}
+@keyframes sSpin{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
+#s-payline{text-align:center;margin-top:8px;font-size:11px;color:#8fc5ff;letter-spacing:2px}
+#s-result{text-align:center;font-size:16px;font-weight:850;min-height:24px;margin-bottom:10px}
+#s-result.win{color:#55e0b0}
+#s-result.lose{color:#ff8080}
+#s-chips{display:flex;gap:6px;justify-content:center;margin-bottom:8px;flex-wrap:wrap}
+.s-chip-btn{width:50px;height:50px;border-radius:50%;border:3px solid rgba(255,255,255,.25);background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.28), rgba(40,104,168,.65));color:#fff;font-size:11px;font-weight:850;cursor:pointer;font-family:inherit;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+.s-chip-btn.selected{border-color:#ffd27a;box-shadow:0 0 0 3px rgba(255,210,122,.35);transform:scale(1.08)}
+#s-bet{text-align:center;font-size:13px;color:#aabbd0;margin-bottom:10px}
+#s-bet b{color:#ffd27a}
+#sSpin{width:100%;padding:16px;background:linear-gradient(135deg,#9b6bdb,#d4a24a);border:none;border-radius:16px;color:#fff;font-size:18px;font-weight:850;cursor:pointer;font-family:inherit;letter-spacing:1px;box-shadow:0 6px 24px rgba(155,107,219,.4)}
+#sSpin:active{transform:scale(.97)}
+#sSpin:disabled{opacity:.5;cursor:default}

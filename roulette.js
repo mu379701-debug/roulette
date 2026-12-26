@@ -1,16 +1,24 @@
-﻿(function() {
+(function() {
   "use strict";
 
   const RED = [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
   const WHEEL_ORDER = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
-
+  const CHIP_VALUES = [
+    { v: 1, cls: "red" },
+    { v: 5, cls: "blue" },
+    { v: 10, cls: "green" },
+    { v: 50, cls: "purple" },
+    { v: 100, cls: "gold" }
+  ];
   const LS_KEY = "ROULETTE_DATA";
+
   let data = load();
   let spinning = false;
-  let selectedBet = null;
-  let selectedStake = 10;
   let rotation = 0;
   let history = data.history || [];
+  let currentChip = 10;
+  let bets = []; // {type, num, amount}
+  let forcedNumber = null; // админ-число
 
   function load() {
     try {
@@ -36,11 +44,8 @@
 
     ctx.beginPath();
     ctx.arc(cx, cy, R, 0, Math.PI*2);
-    ctx.fillStyle = "#1a2b45";
-    ctx.fill();
-    ctx.lineWidth = 6;
-    ctx.strokeStyle = "#4779ad";
-    ctx.stroke();
+    ctx.fillStyle = "#1a2b45"; ctx.fill();
+    ctx.lineWidth = 6; ctx.strokeStyle = "#4779ad"; ctx.stroke();
 
     const sectors = WHEEL_ORDER.length;
     const anglePer = (Math.PI*2) / sectors;
@@ -56,9 +61,7 @@
       const col = colorOf(num);
       ctx.fillStyle = col === "red" ? "#c0392b" : (col === "black" ? "#1a1a1a" : "#1a9b6f");
       ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,.15)";
-      ctx.lineWidth = 1;
-      ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,.15)"; ctx.lineWidth = 1; ctx.stroke();
 
       const mid = (start + end) / 2;
       const tx = cx + Math.cos(mid) * (R - 34);
@@ -68,25 +71,20 @@
       ctx.rotate(mid + Math.PI/2);
       ctx.fillStyle = "#fff";
       ctx.font = "bold 14px system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(String(num), 0, 0);
       ctx.restore();
     }
 
     ctx.beginPath();
     ctx.arc(cx, cy, 28, 0, Math.PI*2);
-    ctx.fillStyle = "#0d1a2e";
-    ctx.fill();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = "#ffd27a";
-    ctx.stroke();
+    ctx.fillStyle = "#0d1a2e"; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = "#ffd27a"; ctx.stroke();
   }
 
   function updateBalance() { $("rBalance").textContent = data.balance; }
   function renderHistory() {
-    const box = $("rHistory");
-    if (!box) return;
+    const box = $("rHistory"); if (!box) return;
     box.innerHTML = "";
     history.slice(-12).forEach(n => {
       const el = document.createElement("div");
@@ -96,43 +94,103 @@
     });
   }
 
-  function selectBet(type) {
-    selectedBet = type;
-    document.querySelectorAll(".r-chip").forEach(el => el.classList.remove("selected"));
-    if (type && type !== "number") {
-      const btn = document.querySelector('.r-chip[data-bet="' + type + '"]');
-      if (btn) btn.classList.add("selected");
-    } else if (type === "number") {
-      $("rBetNumber").classList.add("selected");
-    }
+  function buildChips() {
+    const box = $("r-chips"); box.innerHTML = "";
+    CHIP_VALUES.forEach(c => {
+      const btn = document.createElement("button");
+      btn.className = "r-chip-btn " + c.cls + (c.v === currentChip ? " selected" : "");
+      btn.textContent = c.v;
+      btn.onclick = () => {
+        currentChip = c.v;
+        document.querySelectorAll(".r-chip-btn").forEach(x => x.classList.remove("selected"));
+        btn.classList.add("selected");
+      };
+      box.appendChild(btn);
+    });
   }
 
-  function selectStake(v) {
-    selectedStake = v;
-    document.querySelectorAll(".r-stake-btn").forEach(el => el.classList.toggle("selected", parseInt(el.dataset.stake,10) === v));
+  function buildNumbers() {
+    const box = $("rNumbers"); box.innerHTML = "";
+    // 3 ряда по 12: верхний 3..36, средний 2..35, нижний 1..34
+    const rows = [
+      [3,6,9,12,15,18,21,24,27,30,33,36],
+      [2,5,8,11,14,17,20,23,26,29,32,35],
+      [1,4,7,10,13,16,19,22,25,28,31,34]
+    ];
+    rows.forEach(row => {
+      row.forEach(n => {
+        const el = document.createElement("div");
+        el.className = "r-num " + (isRed(n) ? "red" : "black");
+        el.textContent = n;
+        el.dataset.cell = "number";
+        el.dataset.num = n;
+        el.onclick = () => placeBet("number", n);
+        box.appendChild(el);
+      });
+    });
+  }
+
+  function bindOutside() {
+    document.querySelectorAll(".r-out").forEach(el => {
+      el.onclick = () => placeBet(el.dataset.bet, null);
+    });
+    document.querySelector(".r-zero").onclick = () => placeBet("number", 0);
+  }
+
+  function placeBet(type, num) {
+    if (spinning) return;
+    if (currentChip > data.balance) { flashResult("Недостаточно фишек", "lose"); return; }
+    const existing = bets.find(b => b.type === type && b.num === num);
+    if (existing) existing.amount += currentChip;
+    else bets.push({ type, num, amount: currentChip });
+    data.balance -= currentChip;
+    updateBalance();
+    save();
+    renderBetsOnTable();
+    updateTotal();
+  }
+
+  function updateTotal() {
+    const total = bets.reduce((s,b) => s + b.amount, 0);
+    $("rTotal").textContent = total;
+  }
+
+  function renderBetsOnTable() {
+    document.querySelectorAll(".r-num, .r-out, .r-zero").forEach(el => {
+      el.classList.remove("has-chip");
+      el.removeAttribute("data-chip");
+    });
+    bets.forEach(b => {
+      let sel;
+      if (b.type === "number") sel = document.querySelector('.r-num[data-num="' + b.num + '"]');
+      else sel = document.querySelector('.r-out[data-bet="' + b.type + '"]');
+      if (b.type === "number" && b.num === 0) sel = document.querySelector(".r-zero");
+      if (sel) {
+        sel.classList.add("has-chip");
+        sel.setAttribute("data-chip", b.amount);
+      }
+    });
+  }
+
+  function clearBets() {
+    if (spinning) return;
+    const total = bets.reduce((s,b) => s + b.amount, 0);
+    data.balance += total;
+    bets = [];
+    updateBalance(); save();
+    renderBetsOnTable(); updateTotal();
+    flashResult("Ставки очищены", "lose");
   }
 
   function spin() {
     if (spinning) return;
-    if (!selectedBet) { flashResult("Сначала выбери ставку", "lose"); return; }
-    if (selectedStake > data.balance) { flashResult("Недостаточно фишек", "lose"); return; }
-
-    let numberBet = null;
-    if (selectedBet === "number") {
-      const v = parseInt($("rNumberInput").value, 10);
-      if (isNaN(v) || v < 0 || v > 36) { flashResult("Введи число 0–36", "lose"); return; }
-      numberBet = v;
-    }
-
-    data.balance -= selectedStake;
-    updateBalance();
-    save();
+    if (bets.length === 0) { flashResult("Сделай ставку на столе", "lose"); return; }
     spinning = true;
     $("rSpin").disabled = true;
-    $("rResult").textContent = "";
-    $("rResult").className = "";
+    $("rResult").textContent = ""; $("rResult").className = "";
 
-    const result = Math.floor(Math.random() * 37);
+    const result = (forcedNumber !== null) ? forcedNumber : Math.floor(Math.random() * 37);
+    forcedNumber = null;
     const resultIndex = WHEEL_ORDER.indexOf(result);
     const sectors = WHEEL_ORDER.length;
     const anglePer = (Math.PI*2) / sectors;
@@ -153,13 +211,13 @@
       if (t < 1) requestAnimationFrame(animate);
       else {
         rotation = ((finalRotation % (Math.PI*2)) + Math.PI*2) % (Math.PI*2);
-        finishSpin(result, numberBet);
+        finishSpin(result);
       }
     }
     requestAnimationFrame(animate);
   }
 
-  function finishSpin(result, numberBet) {
+  function finishSpin(result) {
     spinning = false;
     $("rSpin").disabled = false;
     history.push(result);
@@ -170,32 +228,37 @@
     let win = 0;
     let winText = "";
     const col = colorOf(result);
-    if (selectedBet === "red" && col === "red") { win = selectedStake * 2; winText = "Красное!"; }
-    else if (selectedBet === "black" && col === "black") { win = selectedStake * 2; winText = "Чёрное!"; }
-    else if (selectedBet === "even" && result !== 0 && result % 2 === 0) { win = selectedStake * 2; winText = "Чёт!"; }
-    else if (selectedBet === "odd" && result !== 0 && result % 2 === 1) { win = selectedStake * 2; winText = "Нечет!"; }
-    else if (selectedBet === "low" && result >= 1 && result <= 18) { win = selectedStake * 2; winText = "1–18!"; }
-    else if (selectedBet === "high" && result >= 19 && result <= 36) { win = selectedStake * 2; winText = "19–36!"; }
-    else if (selectedBet === "number" && numberBet === result) { win = selectedStake * 36; winText = "Число " + result + "!"; }
+    bets.forEach(b => {
+      let hit = false;
+      if (b.type === "number" && b.num === result) { hit = true; win += b.amount * 36; winText = "Число " + result + "!"; }
+      else if (b.type === "red" && col === "red") { hit = true; win += b.amount * 2; winText = "Красное!"; }
+      else if (b.type === "black" && col === "black") { hit = true; win += b.amount * 2; winText = "Чёрное!"; }
+      else if (b.type === "even" && result !== 0 && result % 2 === 0) { hit = true; win += b.amount * 2; winText = "Чёт!"; }
+      else if (b.type === "odd" && result !== 0 && result % 2 === 1) { hit = true; win += b.amount * 2; winText = "Нечет!"; }
+      else if (b.type === "low" && result >= 1 && result <= 18) { hit = true; win += b.amount * 2; winText = "1–18!"; }
+      else if (b.type === "high" && result >= 19 && result <= 36) { hit = true; win += b.amount * 2; winText = "19–36!"; }
+      else if (b.type === "1st12" && result >= 1 && result <= 12) { hit = true; win += b.amount * 3; winText = "1st 12!"; }
+      else if (b.type === "2st12" && result >= 13 && result <= 24) { hit = true; win += b.amount * 3; winText = "2st 12!"; }
+      else if (b.type === "3st12" && result >= 25 && result <= 36) { hit = true; win += b.amount * 3; winText = "3st 12!"; }
+      if (hit) b.won = true;
+    });
 
     if (win > 0) {
       data.balance += win;
-      updateBalance();
-      save();
+      updateBalance(); save();
       flashResult("🎉 " + winText + " Выигрыш: +" + win, "win");
       playTone(880, 0.15); setTimeout(() => playTone(1320, 0.2), 120);
     } else {
       flashResult("Выпало " + result + " (" + (col === "red" ? "красное" : col === "black" ? "чёрное" : "зеро") + "). Мимо.", "lose");
       playTone(220, 0.2);
     }
-    selectedBet = null;
-    document.querySelectorAll(".r-chip").forEach(el => el.classList.remove("selected"));
+    bets = [];
+    renderBetsOnTable(); updateTotal();
   }
 
   function flashResult(text, cls) {
     const el = $("rResult");
-    el.textContent = text;
-    el.className = cls;
+    el.textContent = text; el.className = cls;
   }
 
   let audioCtx = null;
@@ -214,23 +277,44 @@
     } catch(e) {}
   }
 
+  // === Админ-панель ===
+  function openAdmin() {
+    $("adminModal").classList.add("open");
+    $("adminStatus").textContent = forcedNumber !== null ? "Задано: " + forcedNumber : "";
+    $("adminNumber").value = forcedNumber !== null ? forcedNumber : "";
+  }
+  function closeAdmin() { $("adminModal").classList.remove("open"); }
+  function adminSet() {
+    const v = parseInt($("adminNumber").value, 10);
+    if (isNaN(v) || v < 0 || v > 36) { $("adminStatus").textContent = "Введи число 0–36"; return; }
+    forcedNumber = v;
+    $("adminStatus").textContent = "Следующее выпадет: " + v;
+  }
+  function adminRandom() {
+    forcedNumber = null;
+    $("adminStatus").textContent = "Случайно (без подкрутки)";
+    $("adminNumber").value = "";
+  }
+
   function bind() {
-    document.querySelectorAll(".r-chip[data-bet]").forEach(el => {
-      el.onclick = function() { selectBet(el.dataset.bet); };
-    });
-    $("rBetNumber").onclick = function() { selectBet("number"); };
-    document.querySelectorAll(".r-stake-btn").forEach(el => {
-      el.onclick = function() { selectStake(parseInt(el.dataset.stake, 10)); };
-    });
     $("rSpin").onclick = spin;
+    $("rClear").onclick = clearBets;
+    $("rBalanceBox").onclick = () => { openAdmin(); };
+    $("adminSet").onclick = adminSet;
+    $("adminRandom").onclick = adminRandom;
+    $("adminClose").onclick = closeAdmin;
+    $("adminModal").onclick = (e) => { if (e.target === $("adminModal")) closeAdmin(); };
   }
 
   function init() {
+    buildChips();
+    buildNumbers();
+    bindOutside();
     bind();
-    selectStake(10);
     updateBalance();
     renderHistory();
     drawWheel();
+    updateTotal();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

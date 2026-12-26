@@ -1,1 +1,42 @@
-
+<!doctype html>
+<html lang="ru">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8">
+<meta name="theme-color" content="#091629">
+<link rel="icon" href="data:,">
+<base href="/roulette/">
+<title>Блэкджек</title>
+<link rel="stylesheet" href="blackjack.css">
+</head>
+<body>
+<div id="b-top">
+  <a href="index.html" class="b-back">←</a>
+  <div class="b-title">🃏 Блэкджек</div>
+  <div class="b-balance">💰 <span id="bBalance">0</span></div>
+</div>
+<div id="b-table">
+  <div class="b-hand">
+    <div class="b-hand-label">Дилер <span id="bDealerScore"></span></div>
+    <div class="b-cards" id="bDealerCards"></div>
+  </div>
+  <div class="b-hand">
+    <div class="b-hand-label">Ты <span id="bPlayerScore"></span></div>
+    <div class="b-cards" id="bPlayerCards"></div>
+  </div>
+</div>
+<div id="b-result"></div>
+<div id="b-bet">
+  <div class="b-bet-label">Ставка:</div>
+  <div id="b-chips"></div>
+  <div class="b-bet-total">Ставка: <b id="bBetTotal">0</b></div>
+</div>
+<div id="b-controls">
+  <button id="bDeal">Раздать</button>
+  <button id="bHit" disabled>Ещё</button>
+  <button id="bStand" disabled>Хватит</button>
+</div>
+<script src="shared.js"></script>
+<script src="blackjack.js"></script>
+</body>
+</html>

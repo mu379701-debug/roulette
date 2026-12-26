@@ -12,7 +12,7 @@
 <div id="r-top">
   <a href="index.html" class="r-back">🏠</a>
   <div class="r-title">🎰 Рулетка</div>
-  <div class="r-balance">💰 <span id="rBalance">1000</span></div>
+  <div class="r-balance" id="rBalanceBox">💰 <span id="rBalance">1000</span></div>
 </div>
 
 <div id="r-wheel-wrap">
@@ -22,36 +22,51 @@
 
 <div id="r-result"></div>
 
-<div id="r-bets">
-  <div class="r-bet-row">
-    <button class="r-chip" data-bet="red">🔴 Красное ×2</button>
-    <button class="r-chip" data-bet="black">⚫ Чёрное ×2</button>
-  </div>
-  <div class="r-bet-row">
-    <button class="r-chip" data-bet="even">Чёт ×2</button>
-    <button class="r-chip" data-bet="odd">Нечет ×2</button>
-  </div>
-  <div class="r-bet-row">
-    <button class="r-chip" data-bet="low">1–18 ×2</button>
-    <button class="r-chip" data-bet="high">19–36 ×2</button>
-  </div>
-  <div class="r-bet-row">
-    <input type="number" id="rNumberInput" min="0" max="36" placeholder="Число 0–36">
-    <button class="r-chip" id="rBetNumber">Ставка на число ×36</button>
+<div id="r-chips"></div>
+
+<div id="r-table">
+  <div class="r-zero" data-cell="number" data-num="0">0</div>
+  <div class="r-numbers" id="rNumbers"></div>
+  <div class="r-outside">
+    <div class="r-out-row">
+      <div class="r-out" data-bet="1st12">1st 12</div>
+      <div class="r-out" data-bet="2st12">2st 12</div>
+      <div class="r-out" data-bet="3st12">3st 12</div>
+    </div>
+    <div class="r-out-row">
+      <div class="r-out" data-bet="low">1–18</div>
+      <div class="r-out" data-bet="even">Чёт</div>
+      <div class="r-out r-red" data-bet="red">🔴</div>
+      <div class="r-out r-black" data-bet="black">⚫</div>
+      <div class="r-out" data-bet="odd">Нечет</div>
+      <div class="r-out" data-bet="high">19–36</div>
+    </div>
   </div>
 </div>
 
+<div id="r-total">Ставка: <span id="rTotal">0</span> · Выплата ×2 / ×36</div>
+
 <div id="r-controls">
-  <div class="r-stake">
-    <span>Ставка:</span>
-    <button class="r-stake-btn" data-stake="10">10</button>
-    <button class="r-stake-btn" data-stake="50">50</button>
-    <button class="r-stake-btn" data-stake="100">100</button>
-  </div>
+  <button id="rClear">Очистить</button>
   <button id="rSpin">КРУТИТЬ</button>
 </div>
 
 <div id="r-history"></div>
+
+<!-- Админ-панель -->
+<div id="adminModal" class="r-modal">
+  <div class="r-modal-card">
+    <h3>⚙️ Админ-панель</h3>
+    <p class="r-modal-sub">Выбери число, которое выпадет при следующем вращении</p>
+    <input type="number" id="adminNumber" min="0" max="36" placeholder="0–36">
+    <div class="r-modal-btns">
+      <button id="adminRandom" class="r-btn-ghost">Случайно</button>
+      <button id="adminSet" class="r-btn-primary">Задать</button>
+    </div>
+    <button id="adminClose" class="r-btn-ghost" style="margin-top:8px;width:100%">Закрыть</button>
+    <div id="adminStatus" class="r-admin-status"></div>
+  </div>
+</div>
 
 <script src="roulette.js"></script>
 </body>

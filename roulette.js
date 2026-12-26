@@ -4,28 +4,37 @@
   const RED = [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
   const WHEEL_ORDER = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
   const CHIP_VALUES = [
-    { v: 1, cls: "red" },
-    { v: 5, cls: "blue" },
-    { v: 10, cls: "green" },
-    { v: 50, cls: "purple" },
-    { v: 100, cls: "gold" }
+    { v: 1000, cls: "red", label: "1k" },
+    { v: 5000, cls: "blue", label: "5k" },
+    { v: 25000, cls: "green", label: "25k" },
+    { v: 100000, cls: "purple", label: "100k" },
+    { v: 250000, cls: "gold", label: "250k" }
   ];
-  const LS_KEY = "ROULETTE_DATA";
+  const LS_KEY = "ROULETTE_DATA_V2";
+  const BONUS_KEY = "ROULETTE_BONUS_DATE";
 
   let data = load();
   let spinning = false;
   let rotation = 0;
   let history = data.history || [];
-  let currentChip = 10;
+  let currentChip = 1000;
   let bets = [];
-  let forcedNumber = null;
+  let lastBets = [];
+  let forcedQueue = [];
+  let sessionStats = { win: 0, lose: 0, spins: 0 };
+  let ballAngle = 0;
 
   function load() {
     try {
       const raw = localStorage.getItem(LS_KEY);
-      if (raw) return JSON.parse(raw);
+      if (raw) {
+        const d = JSON.parse(raw);
+        if (typeof d.balance !== "number") d.balance = 100000;
+        if (!Array.isArray(d.history)) d.history = [];
+        return d;
+      }
     } catch(e) {}
-    return { balance: 1000, history: [] };
+    return { balance: 100000, history: [] };
   }
   function save() {
     try { localStorage.setItem(LS_KEY, JSON.stringify(data)); } catch(e) {}
@@ -33,10 +42,10 @@
   function $(id) { return document.getElementById(id); }
   function isRed(n) { return RED.includes(n); }
   function colorOf(n) { return n === 0 ? "green" : (isRed(n) ? "red" : "black"); }
+  function fmt(n) { return n.toLocaleString("ru-RU"); }
 
   function drawWheel() {
-    const canvas = $("rWheel");
-    if (!canvas) return;
+    const canvas = $("rWheel"); if (!canvas) return;
     const ctx = canvas.getContext("2d");
     const W = canvas.width, H = canvas.height;
     const cx = W/2, cy = H/2;
@@ -81,9 +90,21 @@
     ctx.arc(cx, cy, 28, 0, Math.PI*2);
     ctx.fillStyle = "#0d1a2e"; ctx.fill();
     ctx.lineWidth = 3; ctx.strokeStyle = "#ffd27a"; ctx.stroke();
+
+    // шарик
+    const ballR = R - 18;
+    const bx = cx + Math.cos(ballAngle) * ballR;
+    const by = cy + Math.sin(ballAngle) * ballR;
+    ctx.beginPath();
+    ctx.arc(bx, by, 7, 0, Math.PI*2);
+    ctx.fillStyle = "#fff";
+    ctx.shadowColor = "rgba(255,255,255,.8)";
+    ctx.shadowBlur = 12;
+    ctx.fill();
+    ctx.shadowBlur = 0;
   }
 
-  function updateBalance() { const el = $("rBalance"); if (el) el.textContent = data.balance; }
+  function updateBalance() { const el = $("rBalance"); if (el) el.textContent = fmt(data.balance); }
   function renderHistory() {
     const box = $("rHistory"); if (!box) return;
     box.innerHTML = "";
@@ -94,6 +115,12 @@
       box.appendChild(el);
     });
   }
+  function renderStats() {
+    const w = $("rStatWin"), l = $("rStatLose"), s = $("rStatSpins");
+    if (w) { w.textContent = fmt(sessionStats.win); w.className = "r-stat-val win"; }
+    if (l) { l.textContent = fmt(sessionStats.lose); l.className = "r-stat-val lose"; }
+    if (s) s.textContent = sessionStats.spins;
+  }
 
   function buildChips() {
     const box = $("r-chips"); if (!box) return;
@@ -101,7 +128,7 @@
     CHIP_VALUES.forEach(c => {
       const btn = document.createElement("button");
       btn.className = "r-chip-btn " + c.cls + (c.v === currentChip ? " selected" : "");
-      btn.textContent = c.v;
+      btn.textContent = c.label;
       btn.onclick = () => {
         currentChip = c.v;
         document.querySelectorAll(".r-chip-btn").forEach(x => x.classList.remove("selected"));
@@ -124,7 +151,6 @@
         const el = document.createElement("div");
         el.className = "r-num " + (isRed(n) ? "red" : "black");
         el.textContent = n;
-        el.dataset.cell = "number";
         el.dataset.num = n;
         el.onclick = () => placeBet("number", n);
         box.appendChild(el);
@@ -147,15 +173,13 @@
     if (existing) existing.amount += currentChip;
     else bets.push({ type, num, amount: currentChip });
     data.balance -= currentChip;
-    updateBalance();
-    save();
-    renderBetsOnTable();
-    updateTotal();
+    updateBalance(); save();
+    renderBetsOnTable(); updateTotal();
   }
 
   function updateTotal() {
     const el = $("rTotal"); if (!el) return;
-    el.textContent = bets.reduce((s,b) => s + b.amount, 0);
+    el.textContent = fmt(bets.reduce((s,b) => s + b.amount, 0));
   }
 
   function renderBetsOnTable() {
@@ -170,9 +194,14 @@
       if (b.type === "number" && b.num === 0) sel = document.querySelector(".r-zero");
       if (sel) {
         sel.classList.add("has-chip");
-        sel.setAttribute("data-chip", b.amount);
+        sel.setAttribute("data-chip", shortAmt(b.amount));
       }
     });
+  }
+  function shortAmt(v) {
+    if (v >= 1000000) return Math.round(v/100000)/10 + "M";
+    if (v >= 1000) return Math.round(v/100)/10 + "k";
+    return String(v);
   }
 
   function clearBets() {
@@ -185,16 +214,33 @@
     flashResult("Ставки очищены", "lose");
   }
 
+  function repeatBets() {
+    if (spinning) return;
+    if (lastBets.length === 0) { flashResult("Нет прошлых ставок", "lose"); return; }
+    let need = 0;
+    lastBets.forEach(b => need += b.amount);
+    if (need > data.balance) { flashResult("Недостаточно фишек для повтора", "lose"); return; }
+    bets = lastBets.map(b => Object.assign({}, b));
+    data.balance -= need;
+    updateBalance(); save();
+    renderBetsOnTable(); updateTotal();
+    flashResult("Ставки повторены", "win");
+  }
+
+  function nextForced() {
+    if (forcedQueue.length > 0) return forcedQueue.shift();
+    return null;
+  }
+
   function spin() {
     if (spinning) return;
     if (bets.length === 0) { flashResult("Сделай ставку на столе", "lose"); return; }
-    const spinBtn = $("rSpin"); if (spinBtn) spinBtn.disabled = true;
     spinning = true;
-    const resEl = $("rResult");
-    if (resEl) { resEl.textContent = ""; resEl.className = ""; }
+    const spinBtn = $("rSpin"); if (spinBtn) spinBtn.disabled = true;
+    const resEl = $("rResult"); if (resEl) { resEl.textContent = ""; resEl.className = ""; }
 
-    const result = (forcedNumber !== null) ? forcedNumber : Math.floor(Math.random() * 37);
-    forcedNumber = null;
+    const forced = nextForced();
+    const result = (forced !== null && forced !== undefined) ? forced : Math.floor(Math.random() * 37);
     const resultIndex = WHEEL_ORDER.indexOf(result);
     const sectors = WHEEL_ORDER.length;
     const anglePer = (Math.PI*2) / sectors;
@@ -207,14 +253,20 @@
 
     function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
 
+    let lastTick = 0;
     function animate(now) {
       const t = Math.min(1, (now - startTime) / duration);
       const eased = easeOut(t);
       rotation = startRotation + (finalRotation - startRotation) * eased;
+      ballAngle = -rotation * 3.2 + Math.sin(now / 180) * 0.08;
       drawWheel();
-      if (t < 1) requestAnimationFrame(animate);
-      else {
+      if (t < 1) {
+        if (now - lastTick > 90) { lastTick = now; playTone(1200 - 400 * eased, 0.03, 0.05); }
+        requestAnimationFrame(animate);
+      } else {
         rotation = ((finalRotation % (Math.PI*2)) + Math.PI*2) % (Math.PI*2);
+        ballAngle = rotation + Math.PI/2;
+        drawWheel();
         finishSpin(result);
       }
     }
@@ -229,9 +281,13 @@
     data.history = history;
     renderHistory();
 
-    let win = 0;
-    let winText = "";
+    let win = 0, winText = "";
     const col = colorOf(result);
+    let totalBet = 0;
+    bets.forEach(b => { totalBet += b.amount; });
+    sessionStats.spins++;
+    sessionStats.lose += totalBet;
+
     bets.forEach(b => {
       let hit = false;
       if (b.type === "number" && b.num === result) { hit = true; win += b.amount * 36; winText = "Число " + result + "!"; }
@@ -247,17 +303,51 @@
       if (hit) b.won = true;
     });
 
+    lastBets = bets.map(b => ({type: b.type, num: b.num, amount: b.amount}));
+
     if (win > 0) {
+      sessionStats.win += win;
       data.balance += win;
       updateBalance(); save();
-      flashResult("🎉 " + winText + " Выигрыш: +" + win, "win");
+      flashResult("🎉 " + winText + " Выигрыш: +" + fmt(win), "win");
       playTone(880, 0.15); setTimeout(() => playTone(1320, 0.2), 120);
+      if (navigator.vibrate) navigator.vibrate([50,30,50]);
+      spawnConfetti();
+      flashCell(result);
     } else {
       flashResult("Выпало " + result + " (" + (col === "red" ? "красное" : col === "black" ? "чёрное" : "зеро") + "). Мимо.", "lose");
       playTone(220, 0.2);
     }
     bets = [];
-    renderBetsOnTable(); updateTotal();
+    renderBetsOnTable(); updateTotal(); renderStats();
+  }
+
+  function flashCell(n) {
+    let el;
+    if (n === 0) el = document.querySelector(".r-zero");
+    else el = document.querySelector('.r-num[data-num="' + n + '"]');
+    if (el) {
+      el.classList.add("flash");
+      setTimeout(() => el.classList.remove("flash"), 700);
+    }
+  }
+
+  function spawnConfetti() {
+    const emojis = ["🎉","✨","💫","⭐","💰","🎊","🪙"];
+    const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+    for (let i = 0; i < 24; i++) {
+      const p = document.createElement("div");
+      p.className = "confetti";
+      p.textContent = emojis[i % emojis.length];
+      p.style.left = cx + "px";
+      p.style.top = cy + "px";
+      const angle = (Math.PI * 2 * i) / 24 + Math.random() * 0.3;
+      const dist = 120 + Math.random() * 160;
+      p.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+      p.style.setProperty("--dy", Math.sin(angle) * dist - 60 + "px");
+      document.body.appendChild(p);
+      setTimeout(() => { if (p.parentNode) p.parentNode.removeChild(p); }, 1100);
+    }
   }
 
   function flashResult(text, cls) {
@@ -266,16 +356,18 @@
   }
 
   let audioCtx = null;
-  function playTone(freq, dur) {
+  function playTone(freq, dur, vol) {
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
       const o = audioCtx.createOscillator();
       const g = audioCtx.createGain();
       o.type = "sine"; o.frequency.value = freq;
       o.connect(g); g.connect(audioCtx.destination);
       const now = audioCtx.currentTime;
+      const v = vol || 0.15;
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.exponentialRampToValueAtTime(0.2, now + 0.01);
+      g.gain.exponentialRampToValueAtTime(v, now + 0.01);
       g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
       o.start(now); o.stop(now + dur + 0.05);
     } catch(e) {}
@@ -284,30 +376,57 @@
   function openAdmin() {
     const m = $("adminModal"); if (!m) return;
     m.classList.add("open");
-    const st = $("adminStatus"); if (st) st.textContent = forcedNumber !== null ? "Задано: " + forcedNumber : "";
-    const inp = $("adminNumber"); if (inp) inp.value = forcedNumber !== null ? forcedNumber : "";
+    const st = $("adminStatus"); if (st) st.textContent = forcedQueue.length ? "Очередь: " + forcedQueue.join(", ") : "";
+    const inp = $("adminQueue"); if (inp) inp.value = "";
   }
   function closeAdmin() { const m = $("adminModal"); if (m) m.classList.remove("open"); }
   function adminSet() {
-    const inp = $("adminNumber"); const st = $("adminStatus");
+    const inp = $("adminQueue"); const st = $("adminStatus");
     if (!inp) return;
-    const v = parseInt(inp.value, 10);
-    if (isNaN(v) || v < 0 || v > 36) { if (st) st.textContent = "Введи число 0–36"; return; }
-    forcedNumber = v;
-    if (st) st.textContent = "Следующее выпадет: " + v;
+    const parts = inp.value.split(/[,\s]+/).map(x => parseInt(x, 10));
+    const valid = parts.filter(v => !isNaN(v) && v >= 0 && v <= 36);
+    if (valid.length === 0) { if (st) st.textContent = "Введи числа 0–36 через запятую"; return; }
+    forcedQueue = valid;
+    if (st) st.textContent = "Очередь: " + forcedQueue.join(", ");
   }
   function adminRandom() {
-    forcedNumber = null;
-    const st = $("adminStatus"); if (st) st.textContent = "Случайно (без подкрутки)";
-    const inp = $("adminNumber"); if (inp) inp.value = "";
+    forcedQueue = [];
+    const st = $("adminStatus"); if (st) st.textContent = "Случайно (очередь очищена)";
+    const inp = $("adminQueue"); if (inp) inp.value = "";
+  }
+  function adminAddBalance() {
+    data.balance += 500000;
+    updateBalance(); save();
+    const st = $("adminStatus"); if (st) st.textContent = "+500000 фишек";
+  }
+
+  function checkDailyBonus() {
+    try {
+      const today = new Date().toISOString().slice(0,10);
+      const last = localStorage.getItem(BONUS_KEY);
+      if (last !== today) {
+        localStorage.setItem(BONUS_KEY, today);
+        data.balance += 10000;
+        updateBalance(); save();
+        const b = $("r-bonus");
+        if (b) {
+          b.textContent = "🎁 Ежедневный бонус: +10 000 фишек!";
+          b.style.display = "block";
+          setTimeout(() => b.classList.add("show"), 50);
+          setTimeout(() => { b.classList.remove("show"); setTimeout(() => b.style.display = "none", 400); }, 3500);
+        }
+      }
+    } catch(e) {}
   }
 
   function bind() {
     const spinBtn = $("rSpin"); if (spinBtn) spinBtn.onclick = spin;
     const clearBtn = $("rClear"); if (clearBtn) clearBtn.onclick = clearBets;
+    const repBtn = $("rRepeat"); if (repBtn) repBtn.onclick = repeatBets;
     const balBox = $("rBalanceBox"); if (balBox) balBox.onclick = openAdmin;
     const aSet = $("adminSet"); if (aSet) aSet.onclick = adminSet;
     const aRand = $("adminRandom"); if (aRand) aRand.onclick = adminRandom;
+    const aAdd = $("adminAddBalance"); if (aAdd) aAdd.onclick = adminAddBalance;
     const aClose = $("adminClose"); if (aClose) aClose.onclick = closeAdmin;
     const aModal = $("adminModal"); if (aModal) aModal.onclick = (e) => { if (e.target === aModal) closeAdmin(); };
   }
@@ -319,8 +438,11 @@
     bind();
     updateBalance();
     renderHistory();
+    renderStats();
     drawWheel();
     updateTotal();
+    checkDailyBonus();
+    setInterval(() => { if (!spinning) { ballAngle += 0.02; drawWheel(); } }, 50);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

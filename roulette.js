@@ -10,41 +10,26 @@
     { v: 100000, cls: "purple", label: "100k" },
     { v: 250000, cls: "gold", label: "250k" }
   ];
-  const LS_KEY = "ROULETTE_DATA_V3";
   const BONUS_KEY = "ROULETTE_BONUS_DATE_V3";
-  const OLD_KEYS = ["ROULETTE_DATA","ROULETTE_DATA_V2"];
 
-  let data = load();
+  let data = CASINO.load();
   let spinning = false;
   let rotation = 0;
   let history = data.history || [];
   let currentChip = 1000;
   let bets = [];
   let lastBets = [];
+  let lastSelectedCell = null;
   let forcedQueue = [];
   let sessionStats = { win: 0, lose: 0, spins: 0 };
   let ballAngle = 0;
 
-  function load() {
-    OLD_KEYS.forEach(k => { try { localStorage.removeItem(k); } catch(e) {} });
-    try {
-      const raw = localStorage.getItem(LS_KEY);
-      if (raw) {
-        const d = JSON.parse(raw);
-        if (typeof d.balance !== "number") d.balance = 100000;
-        if (!Array.isArray(d.history)) d.history = [];
-        return d;
-      }
-    } catch(e) {}
-    return { balance: 100000, history: [] };
-  }
-  function save() {
-    try { localStorage.setItem(LS_KEY, JSON.stringify(data)); } catch(e) {}
-  }
   function $(id) { return document.getElementById(id); }
   function isRed(n) { return RED.includes(n); }
   function colorOf(n) { return n === 0 ? "green" : (isRed(n) ? "red" : "black"); }
   function fmt(n) { return n.toLocaleString("ru-RU"); }
+  function save() { CASINO.save(data); }
+  function updateBalance() { const el = $("rBalance"); if (el) el.textContent = fmt(CASINO.getBalance()); }
 
   function drawWheel() {
     const canvas = $("rWheel"); if (!canvas) return;
@@ -109,7 +94,6 @@
     ctx.shadowBlur = 0;
   }
 
-  function updateBalance() { const el = $("rBalance"); if (el) el.textContent = fmt(data.balance); }
   function renderHistory() {
     const box = $("rHistory"); if (!box) return;
     box.innerHTML = "";
@@ -173,11 +157,12 @@
 
   function placeBet(type, num) {
     if (spinning) return;
-    if (currentChip > data.balance) { flashResult("Недостаточно фишек", "lose"); return; }
+    if (currentChip > CASINO.getBalance()) { flashResult("Недостаточно фишек", "lose"); return; }
+    lastSelectedCell = { type, num };
     const existing = bets.find(b => b.type === type && b.num === num);
     if (existing) existing.amount += currentChip;
     else bets.push({ type, num, amount: currentChip });
-    data.balance -= currentChip;
+    CASINO.addBalance(-currentChip);
     updateBalance(); save();
     renderBetsOnTable(); updateTotal();
   }
@@ -212,7 +197,7 @@
   function clearBets() {
     if (spinning) return;
     const total = bets.reduce((s,b) => s + b.amount, 0);
-    data.balance += total;
+    CASINO.addBalance(total);
     bets = [];
     updateBalance(); save();
     renderBetsOnTable(); updateTotal();
@@ -224,12 +209,32 @@
     if (lastBets.length === 0) { flashResult("Нет прошлых ставок", "lose"); return; }
     let need = 0;
     lastBets.forEach(b => need += b.amount);
-    if (need > data.balance) { flashResult("Недостаточно фишек для повтора", "lose"); return; }
+    if (need > CASINO.getBalance()) { flashResult("Недостаточно фишек для повтора", "lose"); return; }
     bets = lastBets.map(b => Object.assign({}, b));
-    data.balance -= need;
+    CASINO.addBalance(-need);
     updateBalance(); save();
     renderBetsOnTable(); updateTotal();
     flashResult("Ставки повторены", "win");
+  }
+
+  function allIn() {
+    if (spinning) return;
+    const bal = CASINO.getBalance();
+    if (bal <= 0) { flashResult("Нет фишек", "lose"); return; }
+    if (!lastSelectedCell && bets.length === 0) {
+      flashResult("Сначала выбери ставку на столе", "lose");
+      return;
+    }
+    if (bets.length > 0) {
+      const last = bets[bets.length - 1];
+      last.amount += bal;
+    } else {
+      bets.push({ type: lastSelectedCell.type, num: lastSelectedCell.num, amount: bal });
+    }
+    CASINO.addBalance(-bal);
+    updateBalance(); save();
+    renderBetsOnTable(); updateTotal();
+    flashResult("Всё поставлено: " + fmt(bal), "win");
   }
 
   function nextForced() {
@@ -312,14 +317,18 @@
 
     if (win > 0) {
       sessionStats.win += win;
-      data.balance += win;
-      updateBalance(); save();
+      CASINO.addBalance(win);
+      CASINO.recordSpin(win, 0, totalBet);
+      CASINO.unlock("first_win");
+      if (win >= 100000) CASINO.unlock("big_win");
+      updateBalance();
       flashResult("🎉 " + winText + " Выигрыш: +" + fmt(win), "win");
       playTone(880, 0.15); setTimeout(() => playTone(1320, 0.2), 120);
       if (navigator.vibrate) navigator.vibrate([50,30,50]);
       spawnConfetti();
       flashCell(result);
     } else {
+      CASINO.recordSpin(0, totalBet, totalBet);
       flashResult("Выпало " + result + " (" + (col === "red" ? "красное" : col === "black" ? "чёрное" : "зеро") + "). Мимо.", "lose");
       playTone(220, 0.2);
     }
@@ -400,8 +409,8 @@
     const inp = $("adminQueue"); if (inp) inp.value = "";
   }
   function adminAddBalance() {
-    data.balance += 500000;
-    updateBalance(); save();
+    CASINO.addBalance(500000);
+    updateBalance();
     const st = $("adminStatus"); if (st) st.textContent = "+500000 фишек";
   }
 
@@ -411,8 +420,8 @@
       const last = localStorage.getItem(BONUS_KEY);
       if (last !== today) {
         localStorage.setItem(BONUS_KEY, today);
-        data.balance += 10000;
-        updateBalance(); save();
+        CASINO.addBalance(10000);
+        updateBalance();
         const b = $("r-bonus");
         if (b) {
           b.textContent = "🎁 Ежедневный бонус: +10 000 фишек!";
@@ -428,6 +437,7 @@
     const spinBtn = $("rSpin"); if (spinBtn) spinBtn.onclick = spin;
     const clearBtn = $("rClear"); if (clearBtn) clearBtn.onclick = clearBets;
     const repBtn = $("rRepeat"); if (repBtn) repBtn.onclick = repeatBets;
+    const allInBtn = $("rAllIn"); if (allInBtn) allInBtn.onclick = allIn;
     const balBox = $("rBalanceBox"); if (balBox) balBox.onclick = openAdmin;
     const aSet = $("adminSet"); if (aSet) aSet.onclick = adminSet;
     const aRand = $("adminRandom"); if (aRand) aRand.onclick = adminRandom;
